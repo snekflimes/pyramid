@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Pyramid — DMC Симулятор</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Unbounded:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Онбординг / Стажировка: демо-посёлок -->
+    <section id="screen-onboarding" class="screen active">
+      <header class="game-header">
+        <h1 class="logo">Pyramid</h1>
+        <p class="tagline">Стажировка — кликай по объектам и собирай DMC</p>
+      </header>
+      <div class="onboarding-balance">
+        <span class="dmc-label">DMC</span>
+        <span id="onboarding-dmc">0</span>
+        <span class="target">/ <span id="onboarding-target">500</span> для перехода в свой посёлок</span>
+      </div>
+      <div id="demo-village" class="village demo-village"></div>
+      <p class="hint">Кликай по домам и бизнесам, чтобы заработать DMC</p>
+    </section>
+
+    <!-- Основной экран: свой посёлок -->
+    <section id="screen-village" class="screen">
+      <header class="game-header compact">
+        <div class="header-left">
+          <span class="dmc-badge" id="village-dmc">0 DMC</span>
+          <span class="cycle-badge" id="cycle-timer">Цикл: --:--</span>
+        </div>
+        <h1 class="logo small">Посёлок</h1>
+      </header>
+      <div id="player-village" class="village"></div>
+      <div class="collect-row">
+        <button type="button" class="btn btn-primary btn-big" id="btn-collect-cycle">Собрать накопленное</button>
+      </div>
+      <nav class="bottom-nav">
+        <button type="button" class="nav-btn active" data-screen="village">Посёлок</button>
+        <button type="button" class="nav-btn" data-screen="shop">Магазин</button>
+        <button type="button" class="nav-btn" data-screen="nft">NFT</button>
+        <button type="button" class="nav-btn" data-screen="referrals">Рефералы</button>
+        <button type="button" class="nav-btn" data-screen="leaderboard">Топ</button>
+        <button type="button" class="nav-btn" data-screen="marketplace">Маркет</button>
+      </nav>
+    </section>
+
+    <!-- Магазин: дома, улучшения, скины -->
+    <section id="screen-shop" class="screen">
+      <header class="game-header">
+        <span class="dmc-badge" id="shop-dmc">0 DMC</span>
+        <h1 class="logo">Магазин</h1>
+      </header>
+      <div class="shop-tabs">
+        <button type="button" class="tab active" data-tab="buildings">Дома</button>
+        <button type="button" class="tab" data-tab="upgrades">Улучшения</button>
+        <button type="button" class="tab" data-tab="skins">Скины</button>
+      </div>
+      <div id="shop-buildings" class="shop-panel active">
+        <div id="shop-buildings-list"></div>
+      </div>
+      <div id="shop-upgrades" class="shop-panel">
+        <div id="shop-upgrades-list"></div>
+      </div>
+      <div id="shop-skins" class="shop-panel">
+        <div id="shop-skins-list"></div>
+      </div>
+      <nav class="bottom-nav">
+        <button type="button" class="nav-btn" data-screen="village">Посёлок</button>
+        <button type="button" class="nav-btn active" data-screen="shop">Магазин</button>
+        <button type="button" class="nav-btn" data-screen="nft">NFT</button>
+        <button type="button" class="nav-btn" data-screen="referrals">Рефералы</button>
+        <button type="button" class="nav-btn" data-screen="leaderboard">Топ</button>
+        <button type="button" class="nav-btn" data-screen="marketplace">Маркет</button>
+      </nav>
+    </section>
+
+    <!-- NFT: дерево лицензий, минт -->
+    <section id="screen-nft" class="screen">
+      <header class="game-header">
+        <span class="dmc-badge" id="nft-dmc">0 DMC</span>
+        <h1 class="logo">NFT Лицензии</h1>
+      </header>
+      <div class="nft-mint-block card">
+        <h2>Минт лицензии</h2>
+        <p>Стоимость минта: <strong id="nft-mint-cost">5000</strong> DMC</p>
+        <p class="small">50% — аплайнам, 50% — платформа (призовой фонд + комиссия)</p>
+        <button type="button" class="btn btn-primary" id="btn-nft-mint">Заминтить лицензию</button>
+      </div>
+      <div class="nft-tree-block card">
+        <h2>Дерево лицензий</h2>
+        <div id="nft-tree" class="nft-tree"></div>
+      </div>
+      <div class="nft-my card">
+        <h2>Мои NFT</h2>
+        <div id="nft-my-list"></div>
+      </div>
+      <nav class="bottom-nav">
+        <button type="button" class="nav-btn" data-screen="village">Посёлок</button>
+        <button type="button" class="nav-btn" data-screen="shop">Магазин</button>
+        <button type="button" class="nav-btn active" data-screen="nft">NFT</button>
+        <button type="button" class="nav-btn" data-screen="referrals">Рефералы</button>
+        <button type="button" class="nav-btn" data-screen="leaderboard">Топ</button>
+        <button type="button" class="nav-btn" data-screen="marketplace">Маркет</button>
+      </nav>
+    </section>
+
+    <!-- Рефералы -->
+    <section id="screen-referrals" class="screen">
+      <header class="game-header">
+        <h1 class="logo">Рефералы</h1>
+      </header>
+      <div class="card">
+        <h2>Твоя ссылка</h2>
+        <div class="referral-link-row">
+          <input type="text" id="referral-link" readonly>
+          <button type="button" class="btn btn-primary" id="btn-copy-ref">Копировать</button>
+        </div>
+        <p class="small">Приглашённые игроки станут «фермами» и будут приносить тебе % от своего дохода</p>
+      </div>
+      <div class="card">
+        <h2>Приглашённые</h2>
+        <div id="referrals-list"></div>
+      </div>
+      <nav class="bottom-nav">
+        <button type="button" class="nav-btn" data-screen="village">Посёлок</button>
+        <button type="button" class="nav-btn" data-screen="shop">Магазин</button>
+        <button type="button" class="nav-btn" data-screen="nft">NFT</button>
+        <button type="button" class="nav-btn active" data-screen="referrals">Рефералы</button>
+        <button type="button" class="nav-btn" data-screen="leaderboard">Топ</button>
+        <button type="button" class="nav-btn" data-screen="marketplace">Маркет</button>
+      </nav>
+    </section>
+
+    <!-- Достижения и лидерборд -->
+    <section id="screen-leaderboard" class="screen">
+      <header class="game-header">
+        <h1 class="logo">Достижения и Топ</h1>
+      </header>
+      <div class="card">
+        <h2>Достижения</h2>
+        <div id="achievements-list"></div>
+      </div>
+      <div class="card">
+        <h2>Лидерборд (DMC)</h2>
+        <div id="leaderboard-list"></div>
+      </div>
+      <div class="card">
+        <h2>Призовой фонд</h2>
+        <p id="prize-pool">0 DMC</p>
+      </div>
+      <nav class="bottom-nav">
+        <button type="button" class="nav-btn" data-screen="village">Посёлок</button>
+        <button type="button" class="nav-btn" data-screen="shop">Магазин</button>
+        <button type="button" class="nav-btn" data-screen="nft">NFT</button>
+        <button type="button" class="nav-btn" data-screen="referrals">Рефералы</button>
+        <button type="button" class="nav-btn active" data-screen="leaderboard">Топ</button>
+        <button type="button" class="nav-btn" data-screen="marketplace">Маркет</button>
+      </nav>
+    </section>
+
+    <!-- Маркетплейс NFT -->
+    <section id="screen-marketplace" class="screen">
+      <header class="game-header">
+        <span class="dmc-badge" id="market-dmc">0 DMC</span>
+        <h1 class="logo">Маркетплейс</h1>
+      </header>
+      <div class="card">
+        <h2>Выставить NFT на продажу</h2>
+        <div id="market-sell-list"></div>
+      </div>
+      <div class="card">
+        <h2>Купить NFT</h2>
+        <div id="market-buy-list"></div>
+      </div>
+      <nav class="bottom-nav">
+        <button type="button" class="nav-btn" data-screen="village">Посёлок</button>
+        <button type="button" class="nav-btn" data-screen="shop">Магазин</button>
+        <button type="button" class="nav-btn" data-screen="nft">NFT</button>
+        <button type="button" class="nav-btn" data-screen="referrals">Рефералы</button>
+        <button type="button" class="nav-btn" data-screen="leaderboard">Топ</button>
+        <button type="button" class="nav-btn active" data-screen="marketplace">Маркет</button>
+      </nav>
+    </section>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
