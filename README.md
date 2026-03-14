@@ -29,9 +29,20 @@ Telegram Mini App: кликер, сбор DMC, посёлок, рефералы,
 
 ## Запуск
 
-- Раздавать по **HTTPS** (Telegram открывает только HTTPS).  
-- Локально: например `python -m http.server 3000` и **ngrok http 3000**.  
-- В [@BotFather](https://t.me/BotFather): **Bot Settings → Configure Mini App** — указать URL приложения.
+**Локально (исполняемые файлы и скрипты):**
+
+| Способ | Команда / действие |
+|--------|---------------------|
+| **Windows** | Дважды щёлкни по `run.bat` или в терминале: `run.bat` |
+| **Python** | В папке проекта: `python run.py` или `py run.py` |
+| **Node.js** | `npm start` или `npx serve -l 8080` |
+| **Linux/macOS** | `chmod +x run.sh && ./run.sh` |
+
+После запуска открой в браузере: **http://localhost:8080**
+
+Для работы как **Telegram Mini App** нужен **HTTPS**. Варианты:
+- Туннель: `ngrok http 8080` — в BotFather указать выданный URL.
+- Деплой на Vercel / Netlify / GitHub Pages и указать этот URL в BotFather.
 
 ## Файлы
 
